@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poznajmy się bliżej! ✨🌸</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f1123 0%, #2e102f 50%, #4c1d3b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #fff0f6;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Эффект мерцающих звезд на фоне */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            opacity: 0.4;
+            animation: starsOrbit 100s linear infinite;
+            z-index: 0;
+        }
+
+        .card {
+            background: rgba(45, 20, 48, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 40px 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 192, 203, 0.15);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(236, 72, 153, 0.1);
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            display: none;
+            z-index: 10;
+            position: relative;
+        }
+
+        .card.active {
+            display: block;
+            animation: fadeInBlur 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        h1, h2 {
+            margin-bottom: 8px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        p {
+            margin-bottom: 8px;
+            font-size: 16px;
+            color: #f3e8ff;
+            line-height: 1.5;
+        }
+
+        .translation {
+            display: block;
+            font-size: 13px;
+            color: #c084fc;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 25px;
+            background: rgba(20, 10, 25, 0.6);
+            border: 2px solid rgba(255, 192, 203, 0.2);
+            border-radius: 14px;
+            font-size: 16px;
+            color: #ffffff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: #f472b6;
+            box-shadow: 0 0 15px rgba(244, 114, 182, 0.4);
+            background: rgba(20, 10, 25, 0.85);
+        }
+
+        input::placeholder {
+            color: #705b75;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #a21caf 0%, #db2777 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(219, 39, 119, 0.3);
+        }
+
+        .btn-next:hover {
+            background: linear-gradient(135deg, #c084fc 0%, #f472b6 100%);
+            box-shadow: 0 0 25px rgba(244, 114, 182, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .loading-text {
+            color: #f472b6;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Стили для мини-игры */
+        .game-zone {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: rgba(15, 10, 25, 0.4);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 1px dashed rgba(244, 114, 182, 0.3);
+        }
+
+        #falling-heart {
+            position: absolute;
+            font-size: 32px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s ease;
+            animation: float 2s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        #falling-heart:hover {
+            transform: scale(1.2);
+        }
+
+        .score-board {
+            font-weight: bold;
+            color: #f472b6;
+            font-size: 18px;
+            margin-top: 10px;
+            text-shadow: 0 0 8px rgba(244, 114, 182, 0.5);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        @keyframes starsOrbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInBlur {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.97);
+                filter: blur(6px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <form id="quiz-form" style="width: 100%; display: flex; justify-content: center;" onsubmit="event.preventDefault();">
+
+        <!-- Шаг 1: МИНИ-ИГРА -->
+        <div class="card active" id="step-1">
+            <h1>Zagrajmy w grę! ⚡🌸</h1>
+            <span class="translation">(Давай поиграем!)</span>
+            <p style="margin-bottom: 15px;">Złap serduszko 3 razy, aby odblokować ankietę!</p>
+            <span class="translation">(Поймай сердечко 3 раза, чтобы открыть анкету!)</span>
+            
+            <!-- Игровая зона -->
+            <div class="game-zone" id="game-zone">
+                <span id="falling-heart" onclick="catchHeart()">💖</span>
+            </div>
+            
+            <div class="score-board" id="score-text">Ulepszenia / Поймано: 0 / 3</div>
+        </div>
+
+        <!-- Шаг 2: Приветствие -->
+        <div class="card" id="step-2">
+            <h1>Cześć! ✨</h1>
+            <span class="translation">(Привет!)</span>
+            <p>Super! Gra zaliczona. Ta strona została stworzona specjalnie dla Ciebie, abym mógł dowiedzieć się o Tobie czegoś więcej. 🌸</p>
+            <span class="translation">(Супер! Игра пройдена. Эта страница создана специально для тебя, чтобы я мог узнать о тебе немного больше.)</span>
+            <button type="button" class="btn-next" onclick="nextStep(2)">Dalej</button>
+        </div>
+
+        <!-- Шаг 3: Имя -->
+        <div class="card" id="step-3">
+            <h2>Jak masz na imię? 🌸</h2>
+            <span class="translation">(Как тебя зовут?)</span>
+            <input type="text" id="answer-name" placeholder="Twoje imię..." autocomplete="off">
+            <button type="button" class="btn-next" onclick="nextStep(3)">Dalej</button>
+        </div>
+
+        <!-- Шаг 4: Возраст -->
+        <div class="card" id="step-4">
+            <h2>Ile masz lat? 🌟</h2>
+            <span class="translation">(Сколько тебе лет?)</span>
+            <input type="number" id="answer-age" placeholder="Twój wiek..." min="1">
+            <button type="button" class="btn-next" onclick="nextStep(4)">Dalej</button>
+        </div>
+
+        <!-- Шаг 5: День рождения -->
+        <div class="card" id="step-5">
+            <h2>Kiedy masz urodziny? 🎂</h2>
+            <span class="translation">(Когда у тебя день рождения?)</span>
+            <input type="text" id="answer-bday" placeholder="Np. 15 maja / Например, 15 мая" autocomplete="off">
+            <button type="button" class="btn-next" onclick="nextStep(5)">Dalej</button>
+        </div>
+
+        <!-- Шаг 6: Хобби -->
+        <div class="card" id="step-6">
+            <h2>Co lubisz robiть w wolnym czasie? 🎨</h2>
+            <span class="translation">(Что ты любишь делать в свободное время?)</span>
+            <input type="text" id="answer-hobby" placeholder="Twoje hobby..." autocomplete="off">
+            <button type="button" class="btn-next" onclick="nextStep(6)">Dalej</button>
+        </div>
+
+        <!-- Шаг 7: Музыка и Игры/Фильмы -->
+        <div class="card" id="step-7">
+            <h2>Twoje ulubione gry, filmy lub muzyka? 🎧</h2>
+            <span class="translation">(Твои любимые игры, фильмы или музыка?)</span>
+            <input type="text" id="answer-media" placeholder="Co najbardziej lubisz..." autocomplete="off">
+            <button type="button" class="btn-next" onclick="nextStep(7)">Dalej</button>
+        </div>
+
+        <!-- Шаг 8: Что поднимает настроение -->
+        <div class="card" id="step-8">
+            <h2>Co zawsze poprawia Ci humor? 🧸</h2>
+            <span class="translation">(Что всегда поднимает тебе настроение?)</span>
+            <input type="text" id="answer-mood" placeholder="Słodycze, memy, dobre słowo..." autocomplete="off">
+            <button type="button" class="btn-next" onclick="nextStep(8)">Dalej</button>
+        </div>
+
+        <!-- Шаг 9: Экран отправки -->
+        <div class="card" id="step-9">
+            <h2 id="final-status">Wysyłanie odpowiedzi... 💕</h2>
+            <span id="final-status-ru" class="translation">(Отправка ответов...)</span>
+            <p id="final-subtext" class="loading-text">Proszę czekać / Пожалуйста, подождите...</p>
+        </div>
+
+    </form>
+
+    <script>
+        const totalSteps = 9;
+        let score = 0;
+        const heart = document.getElementById('falling-heart');
+        const zone = document.getElementById('game-zone');
+
+        // Функция перемещения сердечка в случайное место внутри игровой зоны
+        function moveHeart() {
+            const maxX = zone.clientWidth - heart.clientWidth - 10;
+            const maxY = zone.clientHeight - heart.clientHeight - 10;
+            
+            const randomX = Math.floor(Math.random() * Math.max(maxX, 10)) + 5;
+            const randomY = Math.floor(Math.random() * Math.max(maxY, 10)) + 5;
+            
+            heart.style.left = randomX + 'px';
+            heart.style.top = randomY + 'px';
+        }
+
+        // Запуск первого случайного положения
+        moveHeart();
+
+        // Клик по сердечку
+        function catchHeart() {
+            score++;
+            document.getElementById('score-text').innerText = `Złapano / Поймано: ${score} / 3`;
+            
+            if (score >= 3) {
+                // Игра пройдена, автоматически переключаем на приветствие
+                setTimeout(() => {
+                    nextStep(1);
+                }, 300);
+            } else {
+                moveHeart();
+            }
+        }
+
+        function nextStep(currentStep) {
+            if (currentStep > 2) { // Проверка заполнения полей ввода (начиная с имени)
+                const currentInput = document.querySelector(`#step-${currentStep} input`);
+                if (currentInput && currentInput.value.trim() === "") {
+                    alert("Proszę wpisać odpowiedź! / Пожалуйста, введи ответ! 💕"); 
+                    return;
+                }
+            }
+
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            
+            const nextStepNum = currentStep + 1;
+            const nextCard = document.getElementById(`step-${nextStepNum}`);
+            
+            if (nextCard) {
+                nextCard.classList.add('active');
+                
+                if (nextStepNum === totalSteps) {
+                    sendToDiscord();
+                } else {
+                    const nextInput = nextCard.querySelector('input');
+                    if (nextInput) nextInput.focus();
+                }
+            }
+        }
+
+        function sendToDiscord() {
+            const name = document.getElementById('answer-name').value;
+            const age = document.getElementById('answer-age').value;
+            const bday = document.getElementById('answer-bday').value;
+            const hobby = document.getElementById('answer-hobby').value;
+            const media = document.getElementById('answer-media').value;
+            const mood = document.getElementById('answer-mood').value;
+
+            // !!! СЮДА ВСТАВЬ СВЕЖУЮ ССЫЛКУ ВЕБХУКА ИЗ DISCORD !!!
+            const discordWebhookUrl = "https://discord.com/api/webhooks/1512854495854334034/MuXqYHaBsZ2LyzAv_viu87lLrwNz96BnlQrlNA71ZwBMfpsePrzsnkGb1JcRFOqbev3g"; 
+
+            const discordMessage = {
+                embeds: [{
+                    title: "🌸 Новые ответы в эстетичной анкете с игрой!",
+                    color: 14177189, 
+                    fields: [
+                        { name: "👤 Имя / Imię", value: name, inline: true },
+                        { name: "📅 Возраст / Wiek", value: age, inline: true },
+                        { name: "🎂 День рождения / Urodziny", value: bday, inline: false },
+                        { name: "🎨 Хобби / Hobby", value: hobby, inline: false },
+                        { name: "🎧 Игры, кино, треки / Gry, filmy, muzyka", value: media, inline: false },
+                        { name: "🧸 Что поднимает настроение / Co poprawia humor", value: mood, inline: false }
+                    ],
+                    timestamp: new Date()
+                }]
+            };
+
+            fetch(discordWebhookUrl, {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(discordMessage)
+            })
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById('final-status').innerText = "Dziękuję za odpowiedzi! ✨💕";
+                    document.getElementById('final-status-ru').innerText = "(Спасибо за ответы!)";
+                    document.getElementById('final-subtext').innerText = "Teraz znamy się trochę lepiej. / Теперь мы знаем друг друга немного лучше.";
+                    document.getElementById('final-subtext').classList.remove('loading-text');
+                    document.getElementById('final-subtext').style.color = "#f3e8ff";
+                } else {
+                    document.getElementById('final-status').innerText = "Coś poszło nie tak...";
+                    document.getElementById('final-status-ru').innerText = "(Что-то пошло не так...)";
+                    document.getElementById('final-subtext').innerText = "Spróbuj jeszcze raz или залей сайт на GitHub.";
+                }
+            })
+            .catch(error => {
+                document.getElementById('final-status').innerText = "Błąd sieci.";
+                document.getElementById('final-status-ru').innerText = "(Ошибка сети.)";
+                document.getElementById('final-subtext').innerText = "Браузер заблокировал локальный запрос. Время деплоить на GitHub!";
+            });
+        }
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    const btn = this.parentElement.querySelector('.btn-next');
+                    if (btn) btn.click();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
